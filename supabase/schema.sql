@@ -72,6 +72,12 @@ create policy "Users can delete own bookings"
   to authenticated
   using (user_id = auth.uid());
 
+-- Table-level grants so anon/authenticated roles can query within RLS policies
+grant usage on schema public to anon, authenticated;
+grant select on table public.sessions to anon, authenticated;
+grant select, insert, update, delete on table public.bookings to authenticated;
+grant usage, select on all sequences in schema public to authenticated;
+
 -- 3. Starter data (8 sessions; Monday afternoon Data Structures and Calculus 1 overlap on purpose for F21)
 -- Tip: Replace lat and lng on at least one session with your current campus/home coordinates to test check-in (F14).
 insert into sessions
