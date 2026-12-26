@@ -33,7 +33,10 @@ export function ProfileScreen() {
   const { data: bookings = [] } = useBookings();
   const signOut = useSignOut();
 
-  const photoUri = useProfileStore((state) => state.photoUri);
+  const userId = user?.id ?? '';
+  const photoUri = useProfileStore((state) =>
+    userId ? state.photoUriByUserId[userId] ?? null : null
+  );
   const setPhotoUri = useProfileStore((state) => state.setPhotoUri);
 
   const [pickingPhoto, setPickingPhoto] = useState(false);
@@ -50,8 +53,8 @@ export function ProfileScreen() {
     setPickingPhoto(true);
     try {
       const result = await pickProfilePhotoFromLibrary();
-      if (result.status === 'success') {
-        setPhotoUri(result.uri);
+      if (result.status === 'success' && userId) {
+        setPhotoUri(userId, result.uri);
       } else if (result.status === 'denied') {
         setPermissionBanner({
           title: 'Photo library permission',
@@ -76,8 +79,8 @@ export function ProfileScreen() {
     setPickingPhoto(true);
     try {
       const result = await takeProfilePhotoWithCamera();
-      if (result.status === 'success') {
-        setPhotoUri(result.uri);
+      if (result.status === 'success' && userId) {
+        setPhotoUri(userId, result.uri);
       } else if (result.status === 'denied') {
         setPermissionBanner({
           title: 'Camera permission',

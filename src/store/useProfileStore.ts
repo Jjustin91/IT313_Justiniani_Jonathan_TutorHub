@@ -5,40 +5,58 @@ import { createJSONStorage, persist } from 'zustand/middleware';
 import type { ThemeMode } from '@/theme/colors';
 
 type ProfileState = {
-  photoUri: string | null;
-  remindersBySessionId: Record<number, string>;
+  photoUriByUserId: Record<string, string | null>;
+  remindersByUserId: Record<string, Record<number, string>>;
   themeMode: ThemeMode;
   hasHydrated: boolean;
-  setPhotoUri: (uri: string | null) => void;
-  setReminderId: (sessionId: number, notificationId: string) => void;
-  clearReminderId: (sessionId: number) => void;
+  setPhotoUri: (userId: string, uri: string | null) => void;
+  setReminderId: (userId: string, sessionId: number, notificationId: string) => void;
+  clearReminderId: (userId: string, sessionId: number) => void;
   setThemeMode: (mode: ThemeMode) => void;
   toggleThemeMode: () => void;
   setHasHydrated: (hydrated: boolean) => void;
 };
 
-export const PROFILE_STORAGE_KEY = 'tutorhub:profile:v1';
+export const PROFILE_STORAGE_KEY = 'tutorhub:profile:v2';
 
 export const useProfileStore = create<ProfileState>()(
   persist(
     (set) => ({
-      photoUri: null,
-      remindersBySessionId: {},
+      photoUriByUserId: {},
+      remindersByUserId: {},
       themeMode: 'light',
       hasHydrated: false,
-      setPhotoUri: (photoUri) => set({ photoUri }),
-      setReminderId: (sessionId, notificationId) =>
+      setPhotoUri: (userId, photoUri) =>
         set((state) => ({
-          remindersBySessionId: {
-            ...state.remindersBySessionId,
-            [sessionId]: notificationId,
+          photoUriByUserId: {
+            ...state.photoUriByUserId,
+            [userId]: photoUri,
           },
         })),
-      clearReminderId: (sessionId) =>
+      setReminderId: (userId, sessionId, notificationId) =>
+        set((state) => ({
+          remindersByUserId: {
+            ...state.remindersByUserId,
+            [userId]: {
+              ...(state.remindersByUserId[userId] ?? {}),
+              [sessionId]: notificationId,
+            },
+          },
+        })),
+      clearReminderId: (userId, sessionId) =>
         set((state) => {
-          const next = { ...state.remindersBySessionId };
-          delete next[sessionId];
-          return { remindersBySessionId: next };
+          const userReminders = state.remindersByUserId[userId];
+          if (!userReminders) {
+            return state;
+          }
+          const nextUserReminders = { ...userReminders };
+          delete nextUserReminders[sessionId];
+          return {
+            remindersByUserId: {
+              ...state.remindersByUserId,
+              [userId]: nextUserReminders,
+            },
+          };
         }),
       setThemeMode: (themeMode) => set({ themeMode }),
       toggleThemeMode: () =>
@@ -51,8 +69,8 @@ export const useProfileStore = create<ProfileState>()(
       name: PROFILE_STORAGE_KEY,
       storage: createJSONStorage(() => AsyncStorage),
       partialize: (state) => ({
-        photoUri: state.photoUri,
-        remindersBySessionId: state.remindersBySessionId,
+        photoUriByUserId: state.photoUriByUserId,
+        remindersByUserId: state.remindersByUserId,
         themeMode: state.themeMode,
       }),
       onRehydrateStorage: () => (state) => {

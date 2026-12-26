@@ -11,6 +11,7 @@ import {
 
 import { PrimaryButton } from '@/components/PrimaryButton';
 import { StatusView } from '@/components/StatusView';
+import { useAuth } from '@/context/AuthContext';
 import { useTheme } from '@/context/ThemeContext';
 import { useBookings } from '@/hooks/useBookings';
 import { useCancelBooking } from '@/hooks/useCancelBooking';
@@ -43,6 +44,8 @@ export function SessionDetailsScreen({
   route,
 }: SessionDetailsScreenProps) {
   const { sessionId } = route.params;
+  const { user } = useAuth();
+  const userId = user?.id ?? '';
   const { colors } = useTheme();
 
   const {
@@ -56,8 +59,8 @@ export function SessionDetailsScreen({
   const checkInMutation = useCheckIn();
   const cancelBookingMutation = useCancelBooking();
 
-  const reminderId = useProfileStore(
-    (state) => state.remindersBySessionId[sessionId]
+  const reminderId = useProfileStore((state) =>
+    userId ? state.remindersByUserId[userId]?.[sessionId] : undefined
   );
   const setReminderId = useProfileStore((state) => state.setReminderId);
   const clearReminderId = useProfileStore((state) => state.clearReminderId);
@@ -198,7 +201,9 @@ export function SessionDetailsScreen({
         try {
           await cancelSessionReminder(reminderId);
         } finally {
-          clearReminderId(session.id);
+          if (userId) {
+            clearReminderId(userId, session.id);
+          }
         }
         setFeedback({
           tone: 'info',
@@ -211,7 +216,9 @@ export function SessionDetailsScreen({
 
       switch (result.status) {
         case 'scheduled':
-          setReminderId(session.id, result.notificationId);
+          if (userId) {
+            setReminderId(userId, session.id, result.notificationId);
+          }
           setFeedback({
             tone: 'success',
             message: `Reminder set for ${session.subject} (${session.room}). It will trigger in 5 seconds for testing.`,
@@ -264,7 +271,9 @@ export function SessionDetailsScreen({
                 await cancelBookingMutation.mutateAsync(booking.id);
                 if (reminderId) {
                   await cancelSessionReminder(reminderId).catch(() => {});
-                  clearReminderId(session.id);
+                  if (userId) {
+                    clearReminderId(userId, session.id);
+                  }
                 }
               } catch (error) {
                 setFeedback({

@@ -67,7 +67,7 @@ Route params pass only `{ sessionId: number }`—never a whole session object—
 | :--- | :--- | :--- |
 | Auth session & loading | `AuthContext` (`src/context/AuthContext.tsx`) | Global, read-only session state restored from Supabase Auth; controls which navigator renders via guarded `useAuth()`. |
 | Search query & category filter | `useFilterStore` (`src/store/useFilterStore.ts`, key `tutorhub:filter:v1`) | Client UI filter state read through atomic Zustand selectors and persisted in AsyncStorage across restarts. |
-| Profile photo, reminder IDs, theme mode | `useProfileStore` (`src/store/useProfileStore.ts`, key `tutorhub:profile:v1`) | Device-local user preferences persisted in AsyncStorage with versioned key prefix. |
+| Profile photo, reminder IDs, theme mode | `useProfileStore` (`src/store/useProfileStore.ts`, key `tutorhub:profile:v2`) | Device-local user preferences persisted in AsyncStorage with a versioned key prefix; profile photos and reminders are scoped per `userId` so accounts never share them. |
 | Active theme palette | `ThemeContext` (`src/context/ThemeContext.tsx`) | Derived light/dark color tokens shared cleanly across screens and navigators via guarded `useTheme()`. |
 | Tutoring sessions & bookings | TanStack Query (`useSessions`, `useBookings`, `useBookSession`, `useCancelBooking`, `useCheckIn`) | Server state owned by Supabase; provides caching (`staleTime`), pull-to-refresh, error/retry states, and automatic cache invalidation on mutations. |
 | Form inputs & field errors | Local component state (`useState`) | Short-lived form state inside `LoginScreen`, `RegisterScreen`, and `BookSessionScreen`. |
