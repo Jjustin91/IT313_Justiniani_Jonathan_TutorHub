@@ -4,11 +4,9 @@ A mobile peer tutoring app built with Expo, React Native, TypeScript, and Supaba
 
 ## Screenshots
 
-Add screenshots from your phone or emulator into `docs/screenshots/` before final submission:
-
-| Login | Sessions | Session Details | Book Session (Conflict Check) |
+| Login | Sessions | Session Details (Booked) | Schedule Conflict Warning |
 | :---: | :---: | :---: | :---: |
-| ![Login](docs/screenshots/login.png) | ![Sessions](docs/screenshots/sessions.png) | ![Session Details](docs/screenshots/details.png) | ![Book Session](docs/screenshots/book.png) |
+| ![Login](docs/screenshots/login.png) | ![Sessions](docs/screenshots/sessions.jpg) | ![Session Details](docs/screenshots/details.jpg) | ![Schedule Conflict](docs/screenshots/conflict.png) |
 
 | My Bookings (Grouped by Day) | Profile & Dark Mode |
 | :---: | :---: |
@@ -130,7 +128,7 @@ npm test
    npx eas-cli@latest build:configure
    npx eas-cli@latest build --platform android --profile preview
    ```
-4. **Preview Build Link**: `<paste your EAS preview build URL here after running eas build>`
+4. **Preview Build Link**: https://expo.dev/accounts/jjustin91/projects/tutorhub/builds/a3164ce3-1d73-44df-a500-a97f0d4a65e3
 
 ## Debugging Story (F19)
 
